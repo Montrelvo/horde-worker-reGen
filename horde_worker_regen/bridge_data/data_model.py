@@ -114,6 +114,30 @@ class reGenBridgeData(CombinedHordeBridgeData):
     Set stats_output_frequency (in seconds) for control over the status message.
     """
 
+    worker_type: str = Field(default="image")
+    """``image`` keeps the existing still-image worker. ``video`` pops Wan video jobs."""
+
+    video_worker_name: str | None = Field(default=None)
+    """Optional video worker name. Defaults to ``dreamer_worker_name`` when unset."""
+
+    video_models_to_load: list[str] = Field(default_factory=lambda: ["Wan 2.1 14B Alpha"])
+    """Video models advertised to ``POST /v2/generate/video/pop``."""
+
+    video_upload_timeout: int = Field(default=120, ge=1)
+    """Seconds allowed for uploading a multi-MB animated WebP to the presigned URL."""
+
+    video_process_timeout: int = Field(default=1800, ge=1)
+    """Seconds allowed for a multi-minute GPU video job before it is faulted."""
+
+    video_heartbeat_timeout: int = Field(default=300, ge=1)
+    """Seconds after which a long video job logs a heartbeat warning."""
+
+    video_job_pop_interval: float = Field(default=2.0, gt=0)
+    """Seconds to wait between video job pops when the queue is empty."""
+
+    video_submit_timeout: int = Field(default=60, ge=1)
+    """Seconds allowed for video pop/submit HTTP calls."""
+
     @model_validator(mode="after")
     def validate_performance_modes(self) -> reGenBridgeData:
         """Validate the performance modes and set the appropriate values.
@@ -193,6 +217,12 @@ class reGenBridgeData(CombinedHordeBridgeData):
                     "Extra slow worker is enabled, so the preload_timeout value has been set to 120. "
                     "This behavior may change in the future.",
                 )
+
+        if str(self.worker_type).strip().lower() not in {"image", "video"}:
+            logger.warning(
+                f"Unknown worker_type `{self.worker_type}`; falling back to `image`.",
+            )
+            self.worker_type = "image"
 
         if self.very_high_memory_mode and not self.high_memory_mode:
             self.high_memory_mode = True

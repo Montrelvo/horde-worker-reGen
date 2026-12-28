@@ -99,6 +99,15 @@ def main(
 
     bridge_data.load_env_vars()
 
+    from horde_worker_regen.video.worker import is_video_worker_mode, start_video_worker
+
+    if is_video_worker_mode(bridge_data):
+        logger.info("Starting Wan video worker mode")
+        start_video_worker(bridge_data)
+        logger.info("Video worker has finished working.")
+        logger.info("Exiting...")
+        return
+
     start_working(
         ctx=ctx,
         bridge_data=bridge_data,
@@ -204,6 +213,12 @@ def init() -> None:
         default=None,
         help="Enable directml and specify device to use.",
     )
+    parser.add_argument(
+        "--video",
+        action="store_true",
+        default=False,
+        help="Run the Wan video worker path instead of the still-image worker.",
+    )
 
     args = parser.parse_args()
 
@@ -211,6 +226,9 @@ def init() -> None:
 
     if args.worker_name:
         os.environ["AIWORKER_DREAMER_WORKER_NAME"] = args.worker_name
+
+    if args.video:
+        os.environ["AIWORKER_WORKER_TYPE"] = "video"
 
     from horde_worker_regen.load_env_vars import load_env_vars_from_config
 

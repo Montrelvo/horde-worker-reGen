@@ -48,6 +48,15 @@ def download_all_models(
         logger.error("Failed to load bridge data")
         exit(1)
 
+    from horde_worker_regen.video.worker import is_video_worker_mode
+
+    if is_video_worker_mode(bridge_data):
+        from horde_worker_regen.download_wan_models import download_wan_models
+
+        logger.info("Video worker mode: downloading Wan 2.1 14B Alpha files only.")
+        download_wan_models(verify_urls=True)
+        return
+
     import hordelib
     from horde_safety.deep_danbooru_model import download_deep_danbooru_model
     from horde_safety.interrogate import get_interrogator_no_blip

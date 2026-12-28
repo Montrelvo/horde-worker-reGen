@@ -31,6 +31,7 @@ RUN CUDA_VERSION_SHORT=$(echo "${CUDA_VERSION}" | cut -d. -f1-2 | tr -d '.') && 
 FROM base AS builder
 
 ARG GIT_BRANCH=main
+# Override with GIT_OWNER=Montrelvo to build this fork.
 ARG GIT_OWNER=Haidra-Org
 
 RUN echo "export GIT_BRANCH=${GIT_BRANCH}" >> /env_vars && \

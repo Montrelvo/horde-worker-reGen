@@ -1,0 +1,5 @@
+# Video worker extras. Keep requirements.txt pinned for the existing image worker.
+# Montrelvo/hordelib main provides HordeLib.basic_inference_video / ResultingVideoReturn
+# and requires Python 3.12+.
+-r requirements.txt
+horde-engine @ git+https://github.com/Montrelvo/hordelib.git@main
