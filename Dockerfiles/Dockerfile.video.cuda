@@ -1,0 +1,72 @@
+# CUDA image for a Wan 2.1 video worker on a fresh on-demand GPU host.
+# This image does not target, call, or reuse any RunPod Serverless endpoint.
+ARG CUDA_VERSION=12.4.1
+FROM nvidia/cuda:${CUDA_VERSION}-runtime-ubuntu22.04 AS base
+
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+ARG DEBIAN_FRONTEND=noninteractive
+ARG PYTHON_VERSION=3.12
+ENV PYTHON_VERSION=${PYTHON_VERSION}
+ENV APP_HOME=/horde-worker-reGen
+ENV AIWORKER_WORKER_TYPE=video
+ENV AIWORKER_CACHE_HOME=/horde-worker-reGen/models
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends software-properties-common && \
+    add-apt-repository ppa:deadsnakes/ppa && \
+    apt-get install -y --no-install-recommends \
+    python${PYTHON_VERSION} \
+    python3-pip \
+    python${PYTHON_VERSION}-venv \
+    libgl1 \
+    git && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+ARG CUDA_VERSION
+RUN CUDA_VERSION_SHORT=$(echo "${CUDA_VERSION}" | cut -d. -f1-2 | tr -d '.') && \
+    echo "export CUDA_VERSION_SHORT=${CUDA_VERSION_SHORT}" >> /env_vars
+
+FROM base AS builder
+
+ARG GIT_BRANCH=main
+ARG GIT_OWNER=Montrelvo
+ARG HORDELIB_GIT_URL=https://github.com/Montrelvo/hordelib.git
+ARG HORDELIB_GIT_REF=main
+
+RUN echo "export GIT_BRANCH=${GIT_BRANCH}" >> /env_vars && \
+    echo "export GIT_OWNER=${GIT_OWNER}" >> /env_vars && \
+    echo "export HORDELIB_GIT_URL=${HORDELIB_GIT_URL}" >> /env_vars && \
+    echo "export HORDELIB_GIT_REF=${HORDELIB_GIT_REF}" >> /env_vars
+
+WORKDIR "${APP_HOME}"
+
+RUN git clone "https://github.com/${GIT_OWNER}/horde-worker-reGen.git" . && \
+    git switch "${GIT_BRANCH}"
+
+RUN python"${PYTHON_VERSION}" -m venv "${APP_HOME}/venv"
+ENV PATH="${APP_HOME}/venv/bin:$PATH"
+
+ARG PIP_CACHE_DIR=/pip-cache
+ARG USE_PIP_CACHE=true
+
+RUN --mount=type=cache,target="${PIP_CACHE_DIR}",sharing=locked,id=pip-cache \
+    . /env_vars && \
+    if [ "${USE_PIP_CACHE}" = "true" ]; then \
+        pip install --cache-dir="${PIP_CACHE_DIR}" opencv-python-headless -r requirements.txt -U --extra-index-url "https://download.pytorch.org/whl/cu${CUDA_VERSION_SHORT}"; \
+    else \
+        pip install opencv-python-headless -r requirements.txt -U --extra-index-url "https://download.pytorch.org/whl/cu${CUDA_VERSION_SHORT}"; \
+    fi && \
+    pip uninstall -y horde_engine hordelib && \
+    pip install "horde-engine @ git+${HORDELIB_GIT_URL}@${HORDELIB_GIT_REF}"
+
+FROM builder AS final
+
+WORKDIR "${APP_HOME}"
+COPY entrypoint.video.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+STOPSIGNAL SIGINT
+
+ENTRYPOINT ["/entrypoint.sh"]

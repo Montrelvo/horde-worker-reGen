@@ -8,6 +8,9 @@ certifi # Required for SSL cert resolution
 horde_sdk~=0.17.1
 horde_safety~=0.3.0
 horde_engine~=2.20.12
+# Video mode needs Montrelvo/hordelib main (`HordeLib.basic_inference_video`).
+# Keep this PyPI pin for the existing image worker. Install `requirements.video.txt`
+# on a Python 3.12+ GPU host when running Wan 2.1 jobs.
 horde_model_reference~=0.9.2
 
 python-dotenv

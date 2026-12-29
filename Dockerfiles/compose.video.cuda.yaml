@@ -1,0 +1,33 @@
+services:
+  regen-video:
+    build:
+      context: ./
+      dockerfile: ./Dockerfile.video.cuda
+      args:
+        - CUDA_VERSION=12.4.1
+        - PYTHON_VERSION=3.12
+        - USE_PIP_CACHE=true
+        - GIT_BRANCH=main
+        - GIT_OWNER=Montrelvo
+        - HORDELIB_GIT_URL=https://github.com/Montrelvo/hordelib.git
+        - HORDELIB_GIT_REF=main
+    container_name: reGenVideo
+    tty: true
+    environment:
+      - AIWORKER_WORKER_TYPE=video
+      - AIWORKER_CACHE_HOME=/horde-worker-reGen/models
+      - AI_HORDE_URL=${AI_HORDE_URL:-}
+      - AIWORKER_API_KEY=${AIWORKER_API_KEY:-}
+      - AIWORKER_DREAMER_NAME=${AIWORKER_DREAMER_NAME:-}
+    volumes:
+      - ${AIWORKER_CACHE_HOME:-../models/}:/horde-worker-reGen/models/
+      - ${AIWORKER_BRIDGE_DATA_LOCATION:-../bridgeData.yaml}:/horde-worker-reGen/bridgeData.yaml:ro
+      - ${AIWORKER_LOGS_DIR:-../logs/}:/horde-worker-reGen/logs/
+    stop_grace_period: 5m
+    deploy:
+      resources:
+        reservations:
+          devices:
+          - driver: nvidia
+            capabilities: [gpu]
+            count: all

@@ -35,6 +35,7 @@ RUN ROCM_VERSION_SHORT=$(echo "${ROCM_VERSION}" | cut -d. -f1-2) && \
 FROM base AS builder
 
 ARG GIT_BRANCH=main
+# Override with GIT_OWNER=Montrelvo to build this fork.
 ARG GIT_OWNER=Haidra-Org
 
 RUN echo "export GIT_BRANCH=${GIT_BRANCH}" >> /env_vars && \

@@ -5,7 +5,27 @@
 # !!!  !!!  !!!  !!!  !!!  !!!  !!!  !!!  !!!  !!!  !!!  !!!  !!!  !!!  !!!  !!!  !!!
 
 # The Horde URL. Do not change this unless you are using a custom Horde.
+# Isolated deployments should set this to the HTTPS API of that Horde, ending in `/api/`.
+# `AI_HORDE_URL` overrides this value when set.
 horde_url: "https://aihorde.net/api/"
+
+# Worker mode. `image` keeps the existing still-image worker. `video` pops Wan 2.1 jobs
+# from `/v2/generate/video/pop` and submits to `/v2/generate/video/submit`.
+worker_type: "image"
+
+# Optional video worker name. Defaults to `dreamer_name` when unset.
+# video_worker_name: "An Awesome Video Worker"
+
+# Video models advertised to the Horde. Isolated deployments currently default to Wan 2.1 14B Alpha.
+video_models_to_load:
+    - "Wan 2.1 14B Alpha"
+
+# Timeouts for multi-minute GPU video jobs and multi-MB animated WebP uploads.
+video_upload_timeout: 120
+video_process_timeout: 1800
+video_heartbeat_timeout: 300
+video_job_pop_interval: 2
+video_submit_timeout: 60
 
 # The API key identifies a unique user in the Horde
 # Visit https://aihorde.net/register to create one before you can join

@@ -32,6 +32,7 @@ You can read about [kudos](https://github.com/Haidra-Org/haidra-assets/blob/main
     - [Updating the Runtime](#updating-the-runtime)
   - [Custom Models](#custom-models)
   - [Docker](#docker)
+  - [Wan video worker on a GPU Pod](#wan-video-worker-on-a-gpu-pod)
   - [Support \& Troubleshooting](#support--troubleshooting)
   - [Model Usage \& Licenses](#model-usage--licenses)
 
@@ -285,6 +286,12 @@ Docker images are at <https://hub.docker.com/r/tazlin/horde-worker-regen/tags>.
 Detailed guide: [Dockerfiles/README.md](Dockerfiles/README.md)
 
 Manual worker setup: [README_advanced.md](README_advanced.md)
+
+## Wan video worker on a GPU Pod
+
+To run Wan 2.1 14B Alpha jobs against an isolated HTTPS Horde, use a fresh on-demand
+GPU Pod or any standard CUDA host. See [docs/runpod-video-worker.md](docs/runpod-video-worker.md).
+That guide does not assume any previously created RunPod Serverless endpoint is still live.
 
 ## Support & Troubleshooting
 

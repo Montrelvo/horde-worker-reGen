@@ -1,5 +1,10 @@
 # How to Use horde-worker-reGen Dockerfiles (CUDA and ROCm)
 
+For a Wan 2.1 video worker on a fresh on-demand GPU Pod or any CUDA host, see
+[docs/runpod-video-worker.md](../docs/runpod-video-worker.md) and
+`Dockerfiles/Dockerfile.video.cuda`. That packaging does not use a RunPod Serverless
+endpoint.
+
 This guide explains how to use the Dockerfiles for building the horde-worker-reGen application, supporting both NVIDIA (CUDA) and AMD (ROCm) GPUs.
 
 ## Prerequisites
@@ -80,7 +85,7 @@ Common build arguments for both Dockerfiles:
 
 - `PYTHON_VERSION`: Python version to install (default: 3.11)
 - `GIT_BRANCH`: Branch of the repository to clone (default: main)
-- `GIT_OWNER`: Owner of the GitHub repository (default: Haidra-Org)
+- `GIT_OWNER`: Owner of the GitHub repository (default: Haidra-Org). Use `Montrelvo` to build `Montrelvo/horde-worker-reGen`.
 - `USE_PIP_CACHE`: Whether to use pip caching (default: true)
 
 Specific build arguments:
